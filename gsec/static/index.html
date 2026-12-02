@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>G-SEC Command Center</title>
+  <style>
+    body{font-family:system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:24px;background:#f1f5f9;color:#1e293b}
+    header{background:#1b365d;color:#fff;padding:22px;border-radius:10px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    button{padding:9px 13px;border:0;border-radius:6px;background:#1b6b4a;color:#fff;cursor:pointer}
+    section{display:none;background:#fff;padding:20px;border:1px solid #cbd5e1;border-radius:10px}
+    section.active{display:block}
+    pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .card{border:1px solid #cbd5e1;border-radius:8px;padding:14px}
+    input{width:100%;padding:8px;box-sizing:border-box;margin:5px 0 10px}
+  </style>
+</head>
+<body>
+<header><h1>G-SEC Command Center</h1><p>Green &amp; Sustainable Enterprise Cybersecurity</p></header>
+<nav>
+  <button onclick="tab('gsei')">SCI_sec / GSEI</button>
+  <button onclick="tab('telemetry')">Telemetry</button>
+  <button onclick="tab('carbon')">Carbon Scheduler</button>
+  <button onclick="tab('ascon')">Ascon</button>
+  <button onclick="tab('gov')">Governance</button>
+</nav>
+
+<section id="gsei" class="active">
+  <h2>SCI_sec &amp; GSEI</h2>
+  <div class="grid">
+    <div class="card">Energy (kWh)<input id="energy" type="number" value="1200"></div>
+    <div class="card">PUE<input id="pue" type="number" value="1.24" step="0.01"></div>
+    <div class="card">Grid intensity<input id="grid" type="number" value="180"></div>
+    <div class="card">Functional units<input id="units" type="number" value="10"></div>
+  </div>
+  <button onclick="runGsei()">Compute</button>
+  <pre id="gsei-out"></pre>
+</section>
+
+<section id="telemetry"><h2>Smart Telemetry</h2><button onclick="run('/api/telemetry/simulate','POST',{event_count:200,theta_risk:.4})">Run simulation</button><pre id="telemetry-out"></pre></section>
+<section id="carbon"><h2>Carbon-aware scheduling</h2><button onclick="run('/api/carbon/schedule','POST',{job_id:'WEB-01',job_type:'ml_retraining',priority:'P3',estimated_kwh:5,home_region:'ap-south-1 (Coal-Heavy Peak)',carbon_threshold_gco2:150})">Schedule job</button><pre id="carbon-out"></pre></section>
+<section id="ascon"><h2>Ascon benchmark</h2><button onclick="run('/api/ascon/benchmark','POST',{iterations:20})">Run benchmark</button><pre id="ascon-out"></pre></section>
+<section id="gov"><h2>Governance</h2><button onclick="loadGov()">Load governance overview</button><pre id="gov-out"></pre></section>
+
+<script>
+function tab(id){document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+async function run(url,method,body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();document.getElementById(url.split('/').pop().replace('simulate','telemetry').replace('schedule','carbon').replace('benchmark','ascon')+'-out').textContent=JSON.stringify(d,null,2)}
+async function runGsei(){const d=await (await fetch('/api/gsei',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({energy_kwh:+energy.value,pue:+pue.value,grid_intensity_gco2:+grid.value,functional_units:+units.value})})).json();document.getElementById('gsei-out').textContent=JSON.stringify(d,null,2)}
+async function loadGov(){const d=await (await fetch('/api/governance/overview')).json();document.getElementById('gov-out').textContent=JSON.stringify(d,null,2)}
+</script>
+</body>
+</html>
